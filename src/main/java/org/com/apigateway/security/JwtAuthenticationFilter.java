@@ -1,4 +1,4 @@
-package org.com.security;
+package org.com.apigateway.security;
 
 import com.google.common.net.HttpHeaders;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
@@ -20,6 +20,13 @@ public class JwtAuthenticationFilter implements GatewayFilter {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
 
+        String path = exchange.getRequest().getURI().getPath();
+
+        // 🔓 Allow auth endpoints without JWT
+        if (path.contains("/auth/login")) {
+            return chain.filter(exchange);
+        }
+
         String authHeader = exchange.getRequest()
                 .getHeaders()
                 .getFirst(HttpHeaders.AUTHORIZATION);
@@ -40,4 +47,5 @@ public class JwtAuthenticationFilter implements GatewayFilter {
 
         return chain.filter(exchange);
     }
+
 }
